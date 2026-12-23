@@ -1,0 +1,46 @@
+name: Build Unitv WebOS IPK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Instalar webOS CLI
+        run: npm install -g @webos-tools/cli
+
+      - name: Gerar ícone 80x80
+        run: |
+          python3 -c "
+          import struct, zlib
+          w, h = 80, 80
+          raw = b''
+          for y in range(h):
+              raw += b'\x00'
+              for x in range(w):
+                  raw += bytes([0, 230, 118, 255])
+          def chunk(tag, data):
+              return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+          png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
+          open('icon.png', 'wb').write(png)
+          "
+
+      - name: Empacotar IPK
+        run: |
+          mkdir -p dist
+          ares-package . -o dist
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: unitv-webos-ipk
+          path: dist/*.ipk
