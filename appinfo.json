@@ -1,0 +1,17 @@
+{
+  "id": "com.cosmix.unitvweb",
+  "version": "1.0.0",
+  "vendor": "Cosmix",
+  "type": "web",
+  "main": "index.html",
+  "title": "Unitv Web",
+  "icon": "icon.png",
+  "bgColor": "#050705",
+  "iconColor": "#00e676",
+  "requiredPermissions": [
+    "internet",
+    "media.controls",
+    "media.playback",
+    "media.output"
+  ]
+}
