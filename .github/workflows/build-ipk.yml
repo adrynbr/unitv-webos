@@ -37,7 +37,7 @@ jobs:
       - name: Empacotar IPK
         run: |
           mkdir -p dist
-          ares-package . -o dist
+          ares-package --no-minify . -o dist
 
       - name: Publicar artefato
         uses: actions/upload-artifact@v4
